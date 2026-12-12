@@ -8,8 +8,15 @@ OUTPUT_DIR_DEFAULT = "/output"
 def write_entry(output_dir: str = OUTPUT_DIR_DEFAULT) -> str:
     """Write ENTRY_LINE to $output_dir/entry.txt with a read-back self-check.
 
-    Raises ValueError if the written content does not exactly match ENTRY_LINE + "\\n".
+    Raises ValueError if the written content does not exactly match ENTRY_LINE + "\\n"
+    or if ENTRY_LINE is not 1-200 characters of non-blank UTF-8 text.
     """
+    if not isinstance(ENTRY_LINE, str):
+        raise ValueError("ENTRY_LINE must be a string")
+    if len(ENTRY_LINE) < 1 or len(ENTRY_LINE) > 200:
+        raise ValueError(f"ENTRY_LINE must be 1-200 characters, got {len(ENTRY_LINE)}")
+    if not ENTRY_LINE.strip():
+        raise ValueError("ENTRY_LINE must be non-blank text")
     os.makedirs(output_dir, exist_ok=True)
     entry_path = os.path.join(output_dir, "entry.txt")
     with open(entry_path, "w") as f:
